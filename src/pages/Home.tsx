@@ -10,10 +10,9 @@ const valkiria = 'https://valkiria.tech/';
 const capemi = 'https://capemi.ar/';
 
 const navigation = [
-  ['about', 'Perfil'],
-  ['experience', 'CAPEMI · IT'],
-  ['products', 'ValkirIA · Owner'],
-  ['stack', 'Stack'],
+  ['experience', 'Experiencia'],
+  ['products', 'ValkirIA'],
+  ['stack', 'Tecnologías'],
   ['education', 'Formación'],
   ['contact', 'Contacto'],
 ];
@@ -244,7 +243,7 @@ const capabilities = [
     icon: FiServer,
     title: 'Infraestructura',
     text: 'Deploy, entornos, servidores y operación técnica.',
-    tools: ['Docker', 'Linux', 'VPS', 'Cloudflare', 'GitHub'],
+    tools: ['Docker', 'Compose', 'Linux', 'VPS', 'Cloudflare', 'GitHub Actions', 'Caddy', 'Nginx'],
   },
 ];
 
@@ -300,11 +299,69 @@ const filters = [
   { id: 'infra', label: 'Cloud y web', kinds: ['infra', 'web'] },
 ];
 
+
+const productLabels: Record<string, string> = {
+  valky: 'AGENTS / CONTEXT / TOOLS',
+  erp: 'OPERATIONS / DATA / WORKFLOWS',
+  trainia: 'FITNESS / MANAGEMENT / MOBILE',
+  one: 'CONVERSATIONS / CRM / AUTOMATION',
+};
+
+function ProductDiagram({ id }: { id: string }) {
+  const variant = id === 'valky' ? 0 : id === 'erp' ? 1 : id === 'trainia' ? 2 : 3;
+  return (
+    <div className={'product-art art-' + id} aria-hidden="true">
+      <svg viewBox="0 0 480 280" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="orbit-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".12" /><stop offset=".5" stopColor="currentColor" stopOpacity=".9" /><stop offset="1" stopColor="currentColor" stopOpacity=".1" />
+          </linearGradient>
+        </defs>
+        <g stroke="currentColor" opacity=".16" strokeWidth="1">
+          {[40,80,120,160,200,240].map(y => <path key={y} d={'M0 '+y+'H480'} />)}
+          {[40,80,120,160,200,240,280,320,360,400,440].map(x => <path key={x} d={'M'+x+' 0V280'} />)}
+        </g>
+        {variant === 0 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
+          {[35,60,87,112].map(r => <circle key={r} cx="240" cy="140" r={r} />)}
+          <ellipse cx="240" cy="140" rx="205" ry="66" transform="rotate(-24 240 140)" />
+          <ellipse cx="240" cy="140" rx="205" ry="66" transform="rotate(24 240 140)" />
+          <path d="M80 140H400M240 15V265" strokeDasharray="4 8" />
+        </g>}
+        {variant === 1 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
+          {[0,1,2,3].map(i => <path key={i} d={'M240 '+(20+i*42)+'L405 '+(87+i*42)+'L240 '+(154+i*42)+'L75 '+(87+i*42)+'Z'} />)}
+          <path d="M75 87V213M405 87V213M240 154V280" strokeDasharray="4 6" />
+        </g>}
+        {variant === 2 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
+          {[0,1,2,3,4,5].map(i => <ellipse key={i} cx={124+i*46} cy="140" rx="51" ry={36+i*10} transform={'rotate(-32 '+(124+i*46)+' 140)'} />)}
+          <path d="M35 217L445 63" strokeDasharray="4 6" />
+        </g>}
+        {variant === 3 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
+          {[0,1,2,3].map(i => <g key={i}><rect x={70+i*38} y={48+i*20} width={226-i*12} height={126-i*10} rx="22" /><path d={'M'+(296+i*26)+' '+(110+i*15)+'H'+(410-i*9)+'V'+(202+i*8)} /></g>)}
+          <circle cx="410" cy="202" r="5" fill="currentColor"/>
+        </g>}
+        <g fill="currentColor"><circle cx="240" cy="140" r="4" /><circle cx="80" cy="140" r="2" /><circle cx="400" cy="140" r="2" /></g>
+      </svg>
+      <span>{productLabels[id]}</span>
+    </div>
+  );
+}
+
+function CaseList({ items }: { items: typeof experience }) {
+  return <div className="case-list">{items.map(item => {
+    const Icon = item.icon;
+    return <details className="case-row" key={item.index}>
+      <summary><Icon aria-hidden="true" /><span className="case-title"><small>{item.type.replace('CAPEMI · ', '')}</small><strong>{item.title}</strong></span><span className="case-expand" aria-hidden="true">+</span></summary>
+      <div className="case-body"><p>{item.description}</p><div className="tag-row">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{item.link && <a className="inline-link" href={item.link} target="_blank" rel="noopener noreferrer">{item.linkLabel} <FiArrowUpRight /></a>}</div>
+    </details>;
+  })}</div>;
+}
+
 export default function Home() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   const [menu, setMenu] = useState(false);
   const [filter, setFilter] = useState('all');
   const [expanded, setExpanded] = useState(false);
+  const [productId, setProductId] = useState('valky');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ }
@@ -314,86 +371,82 @@ export default function Home() {
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, []);
-  const selected = filters.find(item => item.id === filter);
   const corporateCases = experience.filter(item => item.type.startsWith('CAPEMI ·'));
   const otherCases = experience.filter(item => !item.type.startsWith('CAPEMI ·'));
+  const selected = filters.find(item => item.id === filter);
   const matches = filter === 'all' ? corporateCases : corporateCases.filter(item => selected?.kinds.includes(item.visual));
   const visible = expanded ? matches : matches.slice(0, 6);
+  const product = products.find(item => item.id === productId) ?? products[0];
   return (
-    <div className="future-portfolio">
+    <div className="editorial-portfolio">
       <a className="skip-link" href="#main">Saltar al contenido</a>
       <header className="site-header">
-        <a className="brand" href="#inicio"><span className="monogram">AS<span>.</span></span><span>ÁLVARO SORIA<small>SOFTWARE / AI / AUTOMATION</small></span></a>
-        <nav id="main-nav" className={menu ? 'navigation open' : 'navigation'} aria-label="Navegación principal">
-          {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{label}</a>)}
-        </nav>
-        <div className="sidebar-note"><span>INDEPENDENT BUILDER</span><span>ARGENTINA / 2026</span></div>
-        <div className="header-actions">
-          <a className="header-cv" href={cv} download="CV-Alvaro-Soria.pdf" aria-label="Descargar CV"><FiDownload /><span> CV</span></a>
-          <button type="button" className="icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>{theme === 'dark' ? <FiSun /> : <FiMoon />}</button>
-          <button type="button" className="icon-button menu-toggle" aria-expanded={menu} aria-controls="main-nav" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenu(!menu)}>{menu ? <FiX /> : <FiMenu />}</button>
+        <div className="header-inner">
+          <a className="brand" href="#inicio" aria-label="Álvaro Soria, inicio"><span className="brand-mark">as<span>.</span></span><span className="brand-name">Álvaro Soria</span></a>
+          <nav id="main-nav" className={menu ? 'navigation open' : 'navigation'} aria-label="Navegación principal">
+            {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{label}</a>)}
+          </nav>
+          <div className="header-actions">
+            <button type="button" className="icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>{theme === 'dark' ? <FiSun /> : <FiMoon />}</button>
+            <a className="header-cv" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload aria-hidden="true" /> CV</a>
+            <button type="button" className="icon-button menu-toggle" aria-controls="main-nav" aria-expanded={menu} aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenu(!menu)}>{menu ? <FiX /> : <FiMenu />}</button>
+          </div>
         </div>
       </header>
       <main id="main">
-        <section id="inicio" className="section future-hero">
-          <div className="future-intro">
-            <div className="status-line"><i /> Córdoba, Argentina <span> / </span> Software & IA</div>
-            <p className="eyebrow">ÁLVARO SORIA / PORTFOLIO 2026</p>
-            <h1>Software.<br />Inteligencia<br /><em>artificial<span>.</span></em></h1>
-            <p className="hero-description">Soy Álvaro Soria. Diseño software, agentes de IA y automatizaciones. Mi actividad profesional en CAPEMI y mi emprendimiento ValkirIA Project son dos ámbitos independientes.</p>
-            <div className="hero-actions">
-              <a className="button primary" href="#products">Explorar proyectos <FiArrowUpRight /></a>
-              <a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload /> Descargar CV</a>
-              <a className="text-action" href={cv} target="_blank" rel="noopener noreferrer">Ver CV <FiArrowUpRight /></a>
+        <section id="inicio" className="hero">
+          <div className="hero-atmosphere" aria-hidden="true"><div className="halo halo-a" /><div className="halo halo-b" /><div className="halo halo-c" /><div className="hero-grid" /></div>
+          <div className="hero-inner section">
+            <div className="hero-copy">
+              <div className="hero-kicker"><span className="kicker-dot" /> PORTFOLIO / ARGENTINA / 2026</div>
+              <h1>Álvaro<br />Soria<span>.</span></h1>
+              <p className="hero-lead">Ingeniería de software.<br /><em>Inteligencia artificial aplicada.</em></p>
+              <p className="hero-description">Construyo sistemas, agentes e integraciones que transforman procesos reales en soluciones digitales.</p>
+              <div className="hero-actions"><a className="button primary" href="#experience">Explorar mi trabajo <FiArrowRight aria-hidden="true" /></a><a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload aria-hidden="true" /> Descargar CV</a><a className="inline-link" href={cv} target="_blank" rel="noopener noreferrer">Ver PDF <FiArrowUpRight aria-hidden="true" /></a></div>
+              <div className="hero-social"><a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin aria-hidden="true" /> LinkedIn</a><a href={github} target="_blank" rel="noopener noreferrer"><FiGithub aria-hidden="true" /> GitHub</a></div>
             </div>
-            <div className="future-social"><a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin /> LinkedIn</a><a href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> GitHub</a></div>
-          </div>
-          <aside className="future-identity">
-            <div className="identity-top"><span>AS / IDENTITY</span><FiCpu /></div>
-            <div className="identity-photo"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div>
-            <div className="identity-info"><span className="identity-name">Álvaro Soria</span><p>Software · IA · Automatización</p></div>
-            <div className="identity-roles"><a className="identity-role corporate" href="#experience"><span>CAPEMI / EMPLEO</span><strong>Responsable de IT</strong><small>Innovación y Calidad <FiArrowUpRight /></small></a><a className="identity-role owner" href="#products"><span>VALKIRIA / EMPRENDIMIENTO</span><strong>Founder &amp; Owner</strong><small>Productos propios <FiArrowUpRight /></small></a></div>
-            <div className="identity-tags"><span>Full Stack</span><span>AI Agents</span><span>DevOps</span><span>Data</span></div>
-          </aside>
-          <div className="focus-strip">
-            {[[FiCode,'Software','Web · SaaS · Mobile'],[FiCpu,'Inteligencia artificial','MCP · RAG · Agentes'],[FiDatabase,'Datos','SQL · BI · Qdrant'],[FiServer,'Infraestructura','Docker · Cloud · QA']].map(([Icon, title, desc]) => {
-              const FeatureIcon = Icon as typeof FiCode;
-              return <div key={String(title)}><FeatureIcon /><span><strong>{String(title)}</strong><small>{String(desc)}</small></span></div>;
-            })}
+            <div className="portrait-stage"><div className="portrait-orbit" aria-hidden="true" /><div className="portrait-frame"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div><span className="portrait-caption"><span>FIG. 01</span> / SOFTWARE &amp; AI</span></div>
+            <div className="hero-index"><span>01 / PROFESIONAL &amp; EMPRENDEDOR</span><a href="#about">Descubrir mi perfil <FiArrowRight aria-hidden="true" /></a></div>
           </div>
         </section>
-        <section id="about" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">01 / PERFIL</span><h2>Dos ámbitos. Una especialidad.</h2></div><p>Ingeniería de software, innovación y desarrollo de productos, con responsabilidades diferenciadas.</p></div>
-          <div className="profile-grid role-grid"><article className="future-panel corporate"><span className="role-label"><FiLayers /> EMPLEO PROFESIONAL</span><h3>CAPEMI</h3><strong>Responsable de IT · Innovación y Calidad</strong><p>Digitalización industrial, integración ERP, Business Intelligence, infraestructura y mejora continua.</p><a className="inline-link" href="#experience">Ver experiencia en CAPEMI <FiArrowUpRight /></a></article><article className="future-panel owner"><span className="role-label"><FiCode /> EMPRENDIMIENTO PROPIO</span><h3>ValkirIA Project</h3><strong>Founder &amp; Owner</strong><p>Dirección de producto, arquitectura y desarrollo de soluciones SaaS, software e inteligencia artificial.</p><a className="inline-link" href="#products">Ver productos propios <FiArrowUpRight /></a></article></div>
+        <section id="about" className="section dual-section">
+          <div className="section-intro"><span className="eyebrow">01 / PERFIL</span><h2>Dos caminos.<br />Una visión tecnológica.</h2></div>
+          <div className="dual-paths">
+            <article className="path corporate-path"><span className="path-type"><FiLayers aria-hidden="true" /> CARRERA PROFESIONAL</span><h3>CAPEMI</h3><strong>Responsable de IT · Innovación y Calidad</strong><p>Digitalización industrial, integración ERP, datos, infraestructura y mejora continua.</p><a className="inline-link" href="#experience">Experiencia profesional <FiArrowUpRight aria-hidden="true" /></a></article>
+            <article className="path owner-path"><span className="path-type"><FiCpu aria-hidden="true" /> EMPRENDIMIENTO PROPIO</span><h3>ValkirIA Project</h3><strong>Founder &amp; Owner</strong><p>Dirección, arquitectura y desarrollo de productos SaaS e inteligencia artificial.</p><a className="inline-link" href="#products">Explorar productos <FiArrowUpRight aria-hidden="true" /></a></article>
+          </div>
         </section>
-        <section id="experience" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Innovación en la industria.</h2></div><p>Mi trabajo como Responsable de IT, con foco en innovación y calidad. Casos de CAPEMI sin información interna confidencial.</p></div>
-          <div className="filter-bar" aria-label="Filtrar experiencia">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
-          <p className="result-count" aria-live="polite">{visible.length} de {matches.length} casos</p>
-          <div className="future-cases">{visible.map(item => { const Icon = item.icon; return <article className="future-panel case-tile" key={item.index}><div className="tile-top"><Icon /><span>{item.type}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="tag-row">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{item.link && <a className="inline-link" href={item.link} target="_blank" rel="noopener noreferrer">{item.linkLabel} <FiArrowUpRight /></a>}</article>; })}</div>
-          {matches.length > 6 && <button type="button" className="button ghost more-cases" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>{expanded ? 'Mostrar menos' : 'Ver todos los casos'} <FiArrowRight /></button>}
-          
+        <section id="experience" className="section chapter corporate-chapter">
+          <div className="chapter-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Tecnología para<br />la industria.</h2></div><div className="chapter-note"><p>Responsable de IT · Innovación y Calidad. Proyectos de digitalización, automatización y datos aplicados a procesos empresariales.</p><a className="inline-link" href={capemi} target="_blank" rel="noopener noreferrer">CAPEMI <FiArrowUpRight aria-hidden="true" /></a></div></div>
+          <div className="filter-bar" role="group" aria-label="Filtrar proyectos de CAPEMI">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
+          <p className="result-count" aria-live="polite">{visible.length} de {matches.length} proyectos · Seleccioná un caso para conocerlo</p>
+          <CaseList items={visible} />
+          {matches.length > 6 && <button type="button" className="button ghost more-cases" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Ver menos' : 'Ver todos los proyectos'} <FiArrowRight aria-hidden="true" /></button>}
         </section>
-        <section id="products" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">03 / VALKIRIA PROJECT · FOUNDER &amp; OWNER</span><h2>Mi emprendimiento tecnológico.</h2></div><p>Productos propios, separados de mi actividad profesional en CAPEMI. Soluciones en desarrollo y evolución. <a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Conocer ValkirIA <FiArrowUpRight /></a></p></div>
-          <div className="future-products">{products.map(item => { const Icon = item.icon; return <article className={'future-panel product-tile '+item.accent} key={item.id}><div className="tile-top"><Icon /><span>{item.eyebrow}</span><span className="tile-index">/{item.index}</span></div><h3>{item.title}</h3><strong className="tile-subtitle">{item.headline}</strong><p>{item.description}</p><div className="tag-row">{item.proof.map(tag => <span key={tag}>{tag}</span>)}</div><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Ecosistema ValkirIA <FiArrowUpRight /></a></article>; })}</div>
+        <section id="products" className="venture-section">
+          <div className="section venture-inner">
+            <div className="chapter-heading"><div><span className="eyebrow">03 / VALKIRIA PROJECT · FOUNDER &amp; OWNER</span><h2>Un ecosistema<br />de productos propios.</h2></div><div className="chapter-note"><p>Mi emprendimiento independiente. Software, SaaS e IA desde la arquitectura hasta la experiencia de usuario. Productos en desarrollo y evolución.</p><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">valkiria.tech <FiArrowUpRight aria-hidden="true" /></a></div></div>
+            <div className="product-explorer">
+              <div className="product-selector" role="group" aria-label="Elegir producto de ValkirIA">{products.map(item => { const Icon = item.icon; return <button type="button" key={item.id} aria-pressed={product.id === item.id} aria-controls="selected-product" onClick={() => setProductId(item.id)}><Icon aria-hidden="true" /><span><small>{item.eyebrow}</small><strong>{item.title}</strong></span><FiArrowRight aria-hidden="true" /></button>; })}</div>
+              <div id="selected-product" className="selected-product" aria-live="polite" key={product.id}>
+                <ProductDiagram id={product.id} />
+                <div className="product-content"><span className="eyebrow">PRODUCTO / {product.index}</span><h3>{product.title}</h3><strong>{product.headline}</strong><p>{product.description}</p><div className="tag-row">{product.proof.map(tag => <span key={tag}>{tag}</span>)}</div></div>
+              </div>
+            </div>
+          </div>
         </section>
-        <section id="stack" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">04 / STACK</span><h2>Mi ecosistema técnico.</h2></div><p>Tecnologías organizadas por su aplicación real.</p></div>
-          <div className="future-stack">{capabilities.map(item => { const Icon = item.icon; return <article className="future-panel stack-tile" key={item.title}><Icon /><h3>{item.title}</h3><p>{item.text}</p><div className="tag-row">{item.tools.map(tool => <span key={tool}>{tool}</span>)}</div></article>; })}</div>
+        <section id="stack" className="section chapter stack-section">
+          <div className="chapter-heading"><div><span className="eyebrow">04 / TECNOLOGÍAS</span><h2>Mi stack técnico.</h2></div><div className="chapter-note"><p>Herramientas organizadas por las capacidades que permiten construir, integrar y operar software.</p></div></div>
+          <div className="stack-table">{capabilities.map(item => { const Icon = item.icon; return <article className="stack-row" key={item.title}><div className="stack-heading"><Icon aria-hidden="true" /><div><h3>{item.title}</h3><p>{item.text}</p></div></div><div className="tag-row">{item.tools.map(tool => <span key={tool}>{tool}</span>)}</div></article>; })}</div>
+          <details className="technical-details"><summary>Otros proyectos técnicos y exploraciones <span aria-hidden="true">+</span></summary><CaseList items={otherCases} /><a className="inline-link" href={github} target="_blank" rel="noopener noreferrer"><FiGithub aria-hidden="true" /> Más proyectos en GitHub <FiArrowUpRight aria-hidden="true" /></a></details>
         </section>
-        <section id="technical-projects" className="section future-section technical-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">OTROS PROYECTOS TÉCNICOS</span><h2>Exploración y práctica.</h2></div><p>Experiencias transversales de desarrollo, datos e integración, sin atribuirlas a una empresa concreta.</p></div>
-          <div className="future-stack">{otherCases.map(item => { const Icon = item.icon; return <article className="future-panel stack-tile" key={item.index}><Icon /><h3>{item.title}</h3><p>{item.description}</p><div className="tag-row">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>; })}</div>
-          <a className="archive-link" href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> Más proyectos en GitHub <FiArrowUpRight /></a>
-        </section>
-        <section id="education" className="section future-section">
-          <div className="section-heading"><span className="eyebrow">05 / FORMACIÓN</span><h2>Aprendizaje continuo.</h2></div>
-          <div className="profile-grid"><article className="future-panel"><span className="eyebrow">UTN · FACULTAD REGIONAL BUENOS AIRES</span><h3>Diplomatura en Python</h3><p>Aprobada en 2026 · 225 horas.</p></article><article className="future-panel"><span className="eyebrow">UNIVERSIDAD NACIONAL DE SANTIAGO DEL ESTERO</span><h3>Analista en Sistemas de Información</h3><p>Formación en sistemas, complementada con desarrollo Full Stack, datos y Business Intelligence.</p></article></div>
+        <section id="education" className="section chapter education-section">
+          <div className="section-intro"><span className="eyebrow">05 / FORMACIÓN</span><h2>Aprendizaje continuo.</h2></div>
+          <div className="education-list"><article><span className="eyebrow">2026 · UTN</span><h3>Diplomatura en Python</h3><p>Aprobada · 225 horas.</p></article><article><span className="eyebrow">UNIVERSIDAD NACIONAL DE SANTIAGO DEL ESTERO</span><h3>Analista en Sistemas de Información</h3><p>Formación en sistemas, complementada con desarrollo Full Stack, datos y Business Intelligence.</p></article></div>
         </section>
         <Contact />
       </main>
-      <footer className="site-footer"><div><a className="footer-brand" href="#inicio"><span>AS.</span><strong>Álvaro Soria</strong></a><p>Software · IA · Automatización</p></div><div className="footer-nav"><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <FiArrowUpRight /></a><a href={github} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a><a href={cv} download="CV-Alvaro-Soria.pdf">CV <FiDownload /></a></div><div className="footer-meta"><span>© {new Date().getFullYear()} Álvaro Soria</span><a href="#inicio">Volver arriba <FiArrowUpRight /></a></div></footer>
+      <footer className="site-footer"><div className="footer-inner"><div><a className="brand" href="#inicio"><span className="brand-mark">as<span>.</span></span><span>Álvaro Soria</span></a><p>Software · IA · Automatización</p></div><div className="footer-nav"><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <FiArrowUpRight /></a><a href={github} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a><a href={cv} download="CV-Alvaro-Soria.pdf">CV <FiDownload /></a></div><span className="footer-copy">© {new Date().getFullYear()} Álvaro Soria</span></div></footer>
     </div>
   );
 }
