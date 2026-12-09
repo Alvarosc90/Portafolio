@@ -10,8 +10,9 @@ const valkiria = 'https://valkiria.tech/';
 const capemi = 'https://capemi.ar/';
 
 const navigation = [
+  ['about', 'Perfil'],
   ['experience', 'Experiencia'],
-  ['products', 'ValkirIA'],
+  ['products', 'Proyectos'],
   ['stack', 'Tecnologías'],
   ['education', 'Formación'],
   ['contact', 'Contacto'],
@@ -85,7 +86,7 @@ const experience = [
     index: '01',
     visual: 'process',
     type: 'CAPEMI · INNOVACIÓN Y CALIDAD',
-    title: 'Responsable de IT · Innovación y Calidad',
+    title: 'Gestión de IT e innovación industrial',
     description:
       'Desarrollo soluciones tecnológicas para áreas operativas y administrativas. Automatización de procesos, soporte a decisiones, infraestructura, proveedores e integración entre necesidades de negocio y tecnología.',
     tags: ['Procesos', 'IT', 'Automatización', 'Infraestructura', 'Proveedores'],
@@ -219,31 +220,31 @@ const capabilities = [
     icon: FiCode,
     title: 'Desarrollo full stack',
     text: 'Aplicaciones web, SaaS, APIs y lógica de negocio.',
-    tools: ['React', 'TypeScript', 'Node.js', 'Express', 'Sequelize', 'Python', 'React Native', 'Expo', 'Capacitor'],
+    tools: ['JavaScript', 'TypeScript', 'React', 'Vite', 'Node.js', 'Express', 'Sequelize', 'Python', 'REST', 'React Native', 'Expo', 'Capacitor', 'HTML', 'CSS', 'Tailwind', 'MERN'],
   },
   {
     icon: FiCpu,
     title: 'IA y agentes',
     text: 'Agentes especializados, modelos locales y automatización asistida.',
-    tools: ['MCP', 'RAG', 'Qdrant', 'Embeddings', 'LLM', 'Ollama', 'OpenAI', 'YOLO'],
+    tools: ['MCP', 'RAG', 'Qdrant', 'Embeddings', 'LLM', 'Ollama', 'OpenAI', 'YOLO', 'Orquestación de agentes', 'Memoria persistente'],
   },
   {
     icon: FiDatabase,
     title: 'Datos y BI',
     text: 'Modelado, consultas, indicadores y visualización.',
-    tools: ['Power BI', 'DAX', 'Power Query', 'SQL Server', 'MariaDB', 'PostgreSQL', 'Redis', 'pandas'],
+    tools: ['Power BI', 'DAX', 'Power Query', 'SQL Server', 'MySQL/MariaDB', 'PostgreSQL', 'Redis', 'MongoDB', 'pandas', 'ETL', 'Excel avanzado'],
   },
   {
     icon: FiMessageSquare,
     title: 'Integraciones',
     text: 'Conexión entre ERP, mensajería, pagos y servicios.',
-    tools: ['Odoo 18', 'n8n', 'WhatsApp', 'Mercado Pago', 'REST APIs', 'JSON-RPC', 'Webhooks'],
+    tools: ['Odoo 18', 'n8n', 'WhatsApp API', 'Mercado Pago', 'REST APIs', 'JSON-RPC', 'Webhooks', 'SMTP', 'OAuth', 'APIs sociales'],
   },
   {
     icon: FiServer,
     title: 'Infraestructura',
     text: 'Deploy, entornos, servidores y operación técnica.',
-    tools: ['Docker', 'Compose', 'Linux', 'VPS', 'Cloudflare', 'GitHub Actions', 'Caddy', 'Nginx'],
+    tools: ['Docker', 'Compose', 'Linux', 'VPS', 'Cloudflare', 'Git/GitHub', 'GitHub Actions', 'Caddy', 'Nginx', 'PM2', 'HTTPS', 'CI/CD', 'Monitoreo', 'Respaldos'],
   },
 ];
 
@@ -254,9 +255,9 @@ function Contact() {
     <section id="contact" className="section contact-section">
       <div className="contact-copy">
         <span className="eyebrow">06 / CONTACTO</span>
-        <h2>¿Trabajamos juntos?</h2>
-        <p>Desarrollo, automatización, integraciones, datos, IA o producto.</p>
-        <div className="contact-links">
+        <h2>Contacto</h2>
+        <p>Consultas profesionales y contacto directo.</p>
+        <div className="contact-links"><a href="mailto:alvarosoria.26@gmail.com"><FiMessageSquare aria-hidden="true" /> alvarosoria.26@gmail.com <FiArrowUpRight aria-hidden="true" /></a>
           <a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin /> LinkedIn <FiArrowUpRight /></a>
           <a href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> GitHub <FiArrowUpRight /></a>
           <a href={valkiria} target="_blank" rel="noopener noreferrer"><FiGlobe /> Valkiria Project <FiArrowUpRight /></a>
@@ -271,15 +272,15 @@ function Contact() {
         </div>
       ) : (
         <form className="contact-form" onSubmit={handleSubmit}>
-          <div className="form-heading"><span>INICIAR CONVERSACIÓN</span><small>Respuesta por email</small></div>
+          <div className="form-heading"><span>ENVIAR MENSAJE</span><small>Respuesta por email</small></div>
           <label htmlFor="name">Nombre</label>
           <input id="name" name="name" autoComplete="name" placeholder="Tu nombre" required />
           <ValidationError prefix="Nombre" field="name" errors={state.errors} />
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="email" placeholder="nombre@empresa.com" required />
           <ValidationError prefix="Email" field="email" errors={state.errors} />
-          <label htmlFor="message">Proyecto o necesidad</label>
-          <textarea id="message" name="message" rows={5} placeholder="Contame brevemente qué necesitás." required />
+          <label htmlFor="message">Mensaje</label>
+          <textarea id="message" name="message" rows={5} placeholder="Escribí tu mensaje." required />
           <ValidationError prefix="Mensaje" field="message" errors={state.errors} />
           <ValidationError errors={state.errors} />
           <button className="button primary" disabled={state.submitting} type="submit">
@@ -300,52 +301,49 @@ const filters = [
 ];
 
 
-const productLabels: Record<string, string> = {
-  valky: 'AGENTS / CONTEXT / TOOLS',
-  erp: 'OPERATIONS / DATA / WORKFLOWS',
-  trainia: 'FITNESS / MANAGEMENT / MOBILE',
-  one: 'CONVERSATIONS / CRM / AUTOMATION',
+const brandAssets = '/brand/valkiria/';
+const productAssets: Record<string, {image: string; url: string; kind: string; preview?: string}> = {
+  erp: {image:'valkiria-erp.png',url:'https://valkiria.tech/productos/valkiria-erp',kind:'ERP industrial'},
+  trainia: {image:'trainia-club.png',url:'https://valkiria.tech/productos/trainia-club',kind:'SaaS deportivo'},
+  one: {image:'valkiria-one.png',url:'https://valkiria.tech/productos/valkiria-one',kind:'IA y CRM'},
+  pulse: {image:'valkiria-pulse-logo2.png',url:'https://valkiria.tech/productos/valkiria-pulse',kind:'Automatización de redes',preview:'valkiria-pulse-preview.png'},
+  valky: {image:'valkiria-symbol-official.webp',url:'https://valkiria.tech/',kind:'Infraestructura de agentes · símbolo de ValkirIA'},
 };
-
-function ProductDiagram({ id }: { id: string }) {
-  const variant = id === 'valky' ? 0 : id === 'erp' ? 1 : id === 'trainia' ? 2 : 3;
-  return (
-    <div className={'product-art art-' + id} aria-hidden="true">
-      <svg viewBox="0 0 480 280" fill="none" focusable="false">
-        <defs>
-          <linearGradient id="orbit-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".12" /><stop offset=".5" stopColor="currentColor" stopOpacity=".9" /><stop offset="1" stopColor="currentColor" stopOpacity=".1" />
-          </linearGradient>
-        </defs>
-        <g stroke="currentColor" opacity=".16" strokeWidth="1">
-          {[40,80,120,160,200,240].map(y => <path key={y} d={'M0 '+y+'H480'} />)}
-          {[40,80,120,160,200,240,280,320,360,400,440].map(x => <path key={x} d={'M'+x+' 0V280'} />)}
-        </g>
-        {variant === 0 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
-          {[35,60,87,112].map(r => <circle key={r} cx="240" cy="140" r={r} />)}
-          <ellipse cx="240" cy="140" rx="205" ry="66" transform="rotate(-24 240 140)" />
-          <ellipse cx="240" cy="140" rx="205" ry="66" transform="rotate(24 240 140)" />
-          <path d="M80 140H400M240 15V265" strokeDasharray="4 8" />
-        </g>}
-        {variant === 1 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
-          {[0,1,2,3].map(i => <path key={i} d={'M240 '+(20+i*42)+'L405 '+(87+i*42)+'L240 '+(154+i*42)+'L75 '+(87+i*42)+'Z'} />)}
-          <path d="M75 87V213M405 87V213M240 154V280" strokeDasharray="4 6" />
-        </g>}
-        {variant === 2 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
-          {[0,1,2,3,4,5].map(i => <ellipse key={i} cx={124+i*46} cy="140" rx="51" ry={36+i*10} transform={'rotate(-32 '+(124+i*46)+' 140)'} />)}
-          <path d="M35 217L445 63" strokeDasharray="4 6" />
-        </g>}
-        {variant === 3 && <g stroke="url(#orbit-gradient)" strokeWidth="1.5">
-          {[0,1,2,3].map(i => <g key={i}><rect x={70+i*38} y={48+i*20} width={226-i*12} height={126-i*10} rx="22" /><path d={'M'+(296+i*26)+' '+(110+i*15)+'H'+(410-i*9)+'V'+(202+i*8)} /></g>)}
-          <circle cx="410" cy="202" r="5" fill="currentColor"/>
-        </g>}
-        <g fill="currentColor"><circle cx="240" cy="140" r="4" /><circle cx="80" cy="140" r="2" /><circle cx="400" cy="140" r="2" /></g>
-      </svg>
-      <span>{productLabels[id]}</span>
-    </div>
-  );
+const additionalExperience = [
+  {company:'Trabajo en Digital',role:'Extracción de datos',date:'Ago 2024 – Sep 2024',description:'Scraping y automatización de extracción de datos con Python, BeautifulSoup y APIs.'},
+  {company:'Freelance',role:'Desarrollador web Full Stack',date:'Jul 2022 – Ago 2024',description:'Aplicación Full Stack MERN para gestión de seguros.'},
+  {company:'Meriskill',role:'Analista de datos',date:'Feb 2024 – Abr 2024',description:'Proyectos de RR. HH., Machine Learning con Python y dashboards ejecutivos.'},
+  {company:'No Country',role:'Analista de datos',date:'Ene 2024 – Mar 2024',description:'Análisis financiero con Yahoo Finance, preparación de datos y Power BI.'},
+  {company:'Freelance IT',role:'Soporte técnico e infraestructura',date:'2016 – 2023',description:'Reparación de equipos, cableado estructurado, redes, routers e infraestructura.'},
+  {company:'Pixelado Estudio',role:'Diseño y comunicación digital',date:'2010 – 2023',description:'Diseño gráfico, marketing digital, community management y analítica web.'},
+];
+const certifications = [
+  {title:'Google Data Analytics',institution:'Google'},
+  {title:'Excel avanzado, Power BI y SQL',institution:'UTN'},
+  {title:'Business Intelligence Foundation',institution:''},
+  {title:'Inteligencia Artificial y Power BI',institution:'IBM'},
+  {title:'Programador Web Full Stack',institution:'Digital House'},
+  {title:'Programador Frontend',institution:'Oracle'},
+  {title:'Analista en Ciencia de Datos Jr.',institution:'Argentina Programa'},
+  {title:'Marketing Digital',institution:'Digital House'},
+  {title:'Scrum y metodologías ágiles',institution:'CEFCET / UNSE'},
+];
+const publicProjects = [
+  {title:'Psisomos',description:'Gestión de profesionales, pacientes, membresías y exportaciones con React, TypeScript, Tailwind, Node.js, Express, Sequelize y MySQL.'},
+  {title:'Automatización de cobranzas',description:'Flujos n8n para identificar cuentas pendientes, recuperar documentación y generar comunicaciones con control de duplicados.'},
+];
+function ProductGallery() {
+  return <div className="project-gallery">{[...products.filter(item=>item.id!=='valky'),{id:'pulse',index:'04',eyebrow:'SOCIAL AUTOMATION',title:'ValkirIA PULSE',headline:'Automatización de contenidos y redes sociales.',description:'Calendarios editoriales, publicación programada e integraciones OAuth/API con redes sociales. En desarrollo.',proof:['OAuth','APIs sociales','Calendarios','Automatización'],accent:'violet',icon:FiActivity},...products.filter(item=>item.id==='valky')].map(item=>{
+    const asset=productAssets[item.id];
+    return <article className={'project-feature feature-'+item.id} key={item.id}>
+      <a className="project-visual" href={asset.url} target="_blank" rel="noopener noreferrer" aria-label={'Información de '+item.title}>
+        <div className="project-image-stage"><img src={brandAssets+asset.image} alt={item.id==='valky'?'Símbolo oficial de ValkirIA':item.title} loading="lazy" decoding="async" /></div><span className="project-visual-link"><FiArrowUpRight aria-hidden="true" /></span>
+      </a>
+      <div className="project-description"><span className="eyebrow">{asset.kind}</span><h3>{item.title}</h3><p className="project-headline">{item.headline}</p><p>{item.description}</p><div className="tag-row">{item.proof.map(tag=><span key={tag}>{tag}</span>)}</div><a className="inline-link" href={asset.url} target="_blank" rel="noopener noreferrer">{item.id==='valky'?'Sitio de ValkirIA':'Información del proyecto'} <FiArrowUpRight aria-hidden="true" /></a>
+      {asset.preview && <details className="project-preview"><summary>Ver recurso visual del proyecto</summary><img src={brandAssets+asset.preview} alt="Vista previa oficial de ValkirIA PULSE" loading="lazy" decoding="async"/></details>}</div>
+    </article>
+  })}</div>;
 }
-
 function CaseList({ items }: { items: typeof experience }) {
   return <div className="case-list">{items.map(item => {
     const Icon = item.icon;
@@ -361,7 +359,6 @@ export default function Home() {
   const [menu, setMenu] = useState(false);
   const [filter, setFilter] = useState('all');
   const [expanded, setExpanded] = useState(false);
-  const [productId, setProductId] = useState('valky');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ }
@@ -376,13 +373,12 @@ export default function Home() {
   const selected = filters.find(item => item.id === filter);
   const matches = filter === 'all' ? corporateCases : corporateCases.filter(item => selected?.kinds.includes(item.visual));
   const visible = expanded ? matches : matches.slice(0, 6);
-  const product = products.find(item => item.id === productId) ?? products[0];
   return (
-    <div className="editorial-portfolio">
+    <div className="editorial-portfolio"><div className="reading-progress" aria-hidden="true" />
       <a className="skip-link" href="#main">Saltar al contenido</a>
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="#inicio" aria-label="Álvaro Soria, inicio"><span className="brand-mark">as<span>.</span></span><span className="brand-name">Álvaro Soria</span></a>
+          <a className="brand" href="#inicio" aria-label="Álvaro Soria, inicio"><span className="brand-name">Álvaro Soria</span></a>
           <nav id="main-nav" className={menu ? 'navigation open' : 'navigation'} aria-label="Navegación principal">
             {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{label}</a>)}
           </nav>
@@ -399,54 +395,53 @@ export default function Home() {
           <div className="hero-inner section">
             <div className="hero-copy">
               <div className="hero-kicker"><span className="kicker-dot" /> PORTFOLIO / ARGENTINA / 2026</div>
-              <h1>Álvaro<br />Soria<span>.</span></h1>
-              <p className="hero-lead">Ingeniería de software.<br /><em>Inteligencia artificial aplicada.</em></p>
-              <p className="hero-description">Construyo sistemas, agentes e integraciones que transforman procesos reales en soluciones digitales.</p>
-              <div className="hero-actions"><a className="button primary" href="#experience">Explorar mi trabajo <FiArrowRight aria-hidden="true" /></a><a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload aria-hidden="true" /> Descargar CV</a><a className="inline-link" href={cv} target="_blank" rel="noopener noreferrer">Ver PDF <FiArrowUpRight aria-hidden="true" /></a></div>
-              <div className="hero-social"><a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin aria-hidden="true" /> LinkedIn</a><a href={github} target="_blank" rel="noopener noreferrer"><FiGithub aria-hidden="true" /> GitHub</a></div>
+              <h1>Álvaro Soria</h1>
+              <p className="hero-lead">Desarrollo Full Stack · IA aplicada<br /><em>Automatización · Datos · Infraestructura</em></p>
+              <p className="hero-description">Analista en Sistemas de Información. Desarrollo de aplicaciones web y móviles, sistemas industriales, agentes de IA, integraciones y arquitectura de software.</p>
+              <div className="hero-actions"><a className="button primary" href="#experience">Experiencia profesional <FiArrowRight aria-hidden="true" /></a><a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload aria-hidden="true" /> Descargar CV</a><a className="inline-link" href={cv} target="_blank" rel="noopener noreferrer">Ver PDF <FiArrowUpRight aria-hidden="true" /></a></div>
+              <div className="hero-social"><a href={valkiria} target="_blank" rel="noopener noreferrer"><FiGlobe aria-hidden="true" /> ValkirIA</a><a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin aria-hidden="true" /> LinkedIn</a><a href={github} target="_blank" rel="noopener noreferrer"><FiGithub aria-hidden="true" /> GitHub</a></div>
             </div>
-            <div className="portrait-stage"><div className="portrait-orbit" aria-hidden="true" /><div className="portrait-frame"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div><span className="portrait-caption"><span>FIG. 01</span> / SOFTWARE &amp; AI</span></div>
-            <div className="hero-index"><span>01 / PROFESIONAL &amp; EMPRENDEDOR</span><a href="#about">Descubrir mi perfil <FiArrowRight aria-hidden="true" /></a></div>
+            <div className="portrait-stage"><div className="portrait-orbit" aria-hidden="true" /><div className="portrait-frame"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div></div>
+            <div className="hero-index"><span>Córdoba, Argentina · Inglés B1</span><a href="#about">Perfil profesional <FiArrowRight aria-hidden="true" /></a></div>
           </div>
         </section>
         <section id="about" className="section dual-section">
-          <div className="section-intro"><span className="eyebrow">01 / PERFIL</span><h2>Dos caminos.<br />Una visión tecnológica.</h2></div>
+          <div className="section-intro"><span className="eyebrow">01 / PERFIL</span><h2>Perfil profesional</h2><p>Desarrollo de software, automatización, IA, datos e infraestructura. Experiencia industrial, gestión técnica y dirección de productos.</p></div>
           <div className="dual-paths">
-            <article className="path corporate-path"><span className="path-type"><FiLayers aria-hidden="true" /> CARRERA PROFESIONAL</span><h3>CAPEMI</h3><strong>Responsable de IT · Innovación y Calidad</strong><p>Digitalización industrial, integración ERP, datos, infraestructura y mejora continua.</p><a className="inline-link" href="#experience">Experiencia profesional <FiArrowUpRight aria-hidden="true" /></a></article>
-            <article className="path owner-path"><span className="path-type"><FiCpu aria-hidden="true" /> EMPRENDIMIENTO PROPIO</span><h3>ValkirIA Project</h3><strong>Founder &amp; Owner</strong><p>Dirección, arquitectura y desarrollo de productos SaaS e inteligencia artificial.</p><a className="inline-link" href="#products">Explorar productos <FiArrowUpRight aria-hidden="true" /></a></article>
+            <article className="path corporate-path"><span className="path-type"><FiLayers aria-hidden="true" /> EXPERIENCIA LABORAL</span><h3>CAPEMI</h3><strong>Responsable de IT · Innovación y Calidad</strong><p>Digitalización industrial, integración ERP, datos, infraestructura y mejora continua.</p><a className="inline-link" href="#experience">Experiencia profesional <FiArrowUpRight aria-hidden="true" /></a></article>
+            <article className="path owner-path"><span className="path-type"><FiCpu aria-hidden="true" /> DIRECCIÓN DE PRODUCTO</span><h3>ValkirIA Project</h3><strong>Director &amp; Owner</strong><p>Dirección, arquitectura y desarrollo de productos SaaS e inteligencia artificial.</p><a className="inline-link" href="#products">Ver proyectos <FiArrowUpRight aria-hidden="true" /></a></article>
           </div>
         </section>
         <section id="experience" className="section chapter corporate-chapter">
-          <div className="chapter-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Tecnología para<br />la industria.</h2></div><div className="chapter-note"><p>Responsable de IT · Innovación y Calidad. Proyectos de digitalización, automatización y datos aplicados a procesos empresariales.</p><a className="inline-link" href={capemi} target="_blank" rel="noopener noreferrer">CAPEMI <FiArrowUpRight aria-hidden="true" /></a></div></div>
-          <div className="filter-bar" role="group" aria-label="Filtrar proyectos de CAPEMI">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
+          <div className="chapter-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Experiencia profesional</h2></div><div className="chapter-note"><p>CAPEMI · Responsable de IT · Innovación y Calidad. Desde septiembre de 2024; anteriormente Analista de Desarrollo y Datos.</p><a className="inline-link" href={capemi} target="_blank" rel="noopener noreferrer">CAPEMI <FiArrowUpRight aria-hidden="true" /></a></div></div>
+          <div className="experience-highlights"><div><span className="highlight-number">2 días → 2 h</span><p>Digitalización de la planificación de producción (aproximadamente).</p></div><div><span className="highlight-number">Full Stack</span><p>Sistema de gestión interno, módulos operativos, integración Odoo 18 y Power BI.</p></div><div><span className="highlight-number">IA aplicada</span><p>RAG, Qdrant, Ollama, automatizaciones e infraestructura de servicios.</p></div></div><div className="filter-bar" role="group" aria-label="Filtrar proyectos de CAPEMI">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
           <p className="result-count" aria-live="polite">{visible.length} de {matches.length} proyectos · Seleccioná un caso para conocerlo</p>
           <CaseList items={visible} />
           {matches.length > 6 && <button type="button" className="button ghost more-cases" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Ver menos' : 'Ver todos los proyectos'} <FiArrowRight aria-hidden="true" /></button>}
+          <div className="career-history"><h3>Trayectoria anterior</h3><div className="career-list">{additionalExperience.map(item=><article className="career-entry" key={item.company+item.role}><time>{item.date}</time><div><h4>{item.company}</h4><strong>{item.role}</strong><p>{item.description}</p></div></article>)}</div></div>
         </section>
         <section id="products" className="venture-section">
           <div className="section venture-inner">
-            <div className="chapter-heading"><div><span className="eyebrow">03 / VALKIRIA PROJECT · FOUNDER &amp; OWNER</span><h2>Un ecosistema<br />de productos propios.</h2></div><div className="chapter-note"><p>Mi emprendimiento independiente. Software, SaaS e IA desde la arquitectura hasta la experiencia de usuario. Productos en desarrollo y evolución.</p><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">valkiria.tech <FiArrowUpRight aria-hidden="true" /></a></div></div>
-            <div className="product-explorer">
-              <div className="product-selector" role="group" aria-label="Elegir producto de ValkirIA">{products.map(item => { const Icon = item.icon; return <button type="button" key={item.id} aria-pressed={product.id === item.id} aria-controls="selected-product" onClick={() => setProductId(item.id)}><Icon aria-hidden="true" /><span><small>{item.eyebrow}</small><strong>{item.title}</strong></span><FiArrowRight aria-hidden="true" /></button>; })}</div>
-              <div id="selected-product" className="selected-product" aria-live="polite" key={product.id}>
-                <ProductDiagram id={product.id} />
-                <div className="product-content"><span className="eyebrow">PRODUCTO / {product.index}</span><h3>{product.title}</h3><strong>{product.headline}</strong><p>{product.description}</p><div className="tag-row">{product.proof.map(tag => <span key={tag}>{tag}</span>)}</div></div>
-              </div>
-            </div>
+            <div className="chapter-heading"><div><span className="eyebrow">03 / PROYECTOS</span><h2>ValkirIA Project</h2><p className="role-subtitle">Director &amp; Owner · 2026 – actualidad</p></div><div className="chapter-note"><a className="valkiria-site-link" href={valkiria} target="_blank" rel="noopener noreferrer"><img src={brandAssets+'valkiria-project-wordmark.svg'} alt="ValkirIA Project" loading="lazy" decoding="async"/><FiArrowUpRight aria-hidden="true" /></a></div></div>
+            <ProductGallery />
+            <div className="additional-projects"><h3>Otros desarrollos</h3>{publicProjects.map(item=><article key={item.title}><h4>{item.title}</h4><p>{item.description}</p></article>)}</div>
           </div>
         </section>
         <section id="stack" className="section chapter stack-section">
-          <div className="chapter-heading"><div><span className="eyebrow">04 / TECNOLOGÍAS</span><h2>Mi stack técnico.</h2></div><div className="chapter-note"><p>Herramientas organizadas por las capacidades que permiten construir, integrar y operar software.</p></div></div>
+          <div className="chapter-heading"><div><span className="eyebrow">04 / TECNOLOGÍAS</span><h2>Competencias técnicas</h2></div><div className="chapter-note"><p>Desarrollo, datos, IA, automatización, infraestructura y seguridad.</p></div></div>
           <div className="stack-table">{capabilities.map(item => { const Icon = item.icon; return <article className="stack-row" key={item.title}><div className="stack-heading"><Icon aria-hidden="true" /><div><h3>{item.title}</h3><p>{item.text}</p></div></div><div className="tag-row">{item.tools.map(tool => <span key={tool}>{tool}</span>)}</div></article>; })}</div>
           <details className="technical-details"><summary>Otros proyectos técnicos y exploraciones <span aria-hidden="true">+</span></summary><CaseList items={otherCases} /><a className="inline-link" href={github} target="_blank" rel="noopener noreferrer"><FiGithub aria-hidden="true" /> Más proyectos en GitHub <FiArrowUpRight aria-hidden="true" /></a></details>
         </section>
         <section id="education" className="section chapter education-section">
-          <div className="section-intro"><span className="eyebrow">05 / FORMACIÓN</span><h2>Aprendizaje continuo.</h2></div>
-          <div className="education-list"><article><span className="eyebrow">2026 · UTN</span><h3>Diplomatura en Python</h3><p>Aprobada · 225 horas.</p></article><article><span className="eyebrow">UNIVERSIDAD NACIONAL DE SANTIAGO DEL ESTERO</span><h3>Analista en Sistemas de Información</h3><p>Formación en sistemas, complementada con desarrollo Full Stack, datos y Business Intelligence.</p></article></div>
+          <div className="section-intro"><span className="eyebrow">05 / FORMACIÓN</span><h2>Educación y certificaciones</h2></div>
+          <div className="education-list"><article><span className="eyebrow">2014 – 2022</span><h3>Analista en Sistemas de Información</h3><p>Universidad Nacional de Santiago del Estero</p></article><article><span className="eyebrow">2026 · 225 horas</span><h3>Diplomatura en Python</h3><p>UTN · Facultad Regional Buenos Aires · Aprobada.</p></article></div>
+          <h3 className="certificate-heading">Certificaciones y formación complementaria</h3>
+          <div className="certificate-list">{certifications.map(item=><article key={item.title}><FiCheckCircle aria-hidden="true"/><div><h4>{item.title}</h4>{item.institution&&<p>{item.institution}</p>}</div></article>)}</div>
+          <div className="language-row"><strong>Idiomas</strong><span>Español · Inglés B1 (intermedio técnico)</span></div>
         </section>
         <Contact />
       </main>
-      <footer className="site-footer"><div className="footer-inner"><div><a className="brand" href="#inicio"><span className="brand-mark">as<span>.</span></span><span>Álvaro Soria</span></a><p>Software · IA · Automatización</p></div><div className="footer-nav"><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <FiArrowUpRight /></a><a href={github} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a><a href={cv} download="CV-Alvaro-Soria.pdf">CV <FiDownload /></a></div><span className="footer-copy">© {new Date().getFullYear()} Álvaro Soria</span></div></footer>
+      <footer className="site-footer"><div className="footer-inner"><div><a className="brand" href="#inicio"><span>Álvaro Soria</span></a><p>Software · IA · Automatización</p></div><div className="footer-nav"><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <FiArrowUpRight /></a><a href={github} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a><a href={cv} download="CV-Alvaro-Soria.pdf">CV <FiDownload /></a></div><span className="footer-copy">© {new Date().getFullYear()} Álvaro Soria</span></div></footer>
     </div>
   );
 }
