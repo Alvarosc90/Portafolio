@@ -325,6 +325,7 @@ export default function Home() {
         <nav id="main-nav" className={menu ? 'navigation open' : 'navigation'} aria-label="Navegación principal">
           {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{label}</a>)}
         </nav>
+        <div className="sidebar-note"><span>INDEPENDENT BUILDER</span><span>ARGENTINA / 2026</span></div>
         <div className="header-actions">
           <a className="header-cv" href={cv} download="CV-Alvaro-Soria.pdf" aria-label="Descargar CV"><FiDownload /><span> CV</span></a>
           <button type="button" className="icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>{theme === 'dark' ? <FiSun /> : <FiMoon />}</button>
@@ -335,9 +336,9 @@ export default function Home() {
         <section id="inicio" className="section future-hero">
           <div className="future-intro">
             <div className="status-line"><i /> Córdoba, Argentina <span> / </span> Software & IA</div>
-            <p className="eyebrow">PORTFOLIO PROFESIONAL / 2026</p>
-            <h1>Álvaro Soria<span>.</span><br /><em>Construyo tecnología que conecta.</em></h1>
-            <p className="hero-description">Desarrollo software, agentes de IA, automatizaciones e integraciones para convertir necesidades de negocio en soluciones medibles.</p>
+            <p className="eyebrow">ÁLVARO SORIA / PORTFOLIO 2026</p>
+            <h1>Software.<br />Inteligencia<br /><em>artificial<span>.</span></em></h1>
+            <p className="hero-description">Soy Álvaro Soria. Construyo sistemas, productos SaaS y agentes de IA que conectan datos, personas y procesos reales.</p>
             <div className="hero-actions">
               <a className="button primary" href="#products">Explorar proyectos <FiArrowUpRight /></a>
               <a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload /> Descargar CV</a>
@@ -346,9 +347,9 @@ export default function Home() {
             <div className="future-social"><a href={linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin /> LinkedIn</a><a href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> GitHub</a></div>
           </div>
           <aside className="future-identity">
-            <div className="identity-top"><span>01 / PERFIL</span><FiCpu /></div>
+            <div className="identity-top"><span>AS / IDENTITY</span><FiCpu /></div>
             <div className="identity-photo"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div>
-            <div className="identity-info"><strong>Analista de IT de Innovación y Calidad</strong><p>CAPEMI · Fundador y desarrollador de ValkirIA Project</p></div>
+            <div className="identity-info"><span className="identity-name">Álvaro Soria</span><strong>Analista de IT de Innovación y Calidad</strong><p>CAPEMI · Fundador y desarrollador de ValkirIA Project</p></div>
             <div className="identity-tags"><span>Full Stack</span><span>AI Agents</span><span>DevOps</span><span>Data</span></div>
           </aside>
           <div className="focus-strip">
@@ -364,7 +365,7 @@ export default function Home() {
         </section>
         <section id="products" className="section future-section">
           <div className="section-heading split-heading"><div><span className="eyebrow">02 / VALKIRIA PROJECT</span><h2>Productos y arquitectura.</h2></div><p>Soluciones propias en desarrollo y evolución. <a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Conocer ValkirIA <FiArrowUpRight /></a></p></div>
-          <div className="future-products">{products.map(item => { const Icon = item.icon; return <article className={'future-panel product-tile '+item.accent} key={item.id}><div className="tile-top"><Icon /><span>{item.eyebrow}</span></div><h3>{item.title}</h3><strong className="tile-subtitle">{item.headline}</strong><p>{item.description}</p><div className="tag-row">{item.proof.map(tag => <span key={tag}>{tag}</span>)}</div><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Ecosistema ValkirIA <FiArrowUpRight /></a></article>; })}</div>
+          <div className="future-products">{products.map(item => { const Icon = item.icon; return <article className={'future-panel product-tile '+item.accent} key={item.id}><div className="tile-top"><Icon /><span>{item.eyebrow}</span><span className="tile-index">/{item.index}</span></div><h3>{item.title}</h3><strong className="tile-subtitle">{item.headline}</strong><p>{item.description}</p><div className="tag-row">{item.proof.map(tag => <span key={tag}>{tag}</span>)}</div><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Ecosistema ValkirIA <FiArrowUpRight /></a></article>; })}</div>
         </section>
         <section id="experience" className="section future-section">
           <div className="section-heading split-heading"><div><span className="eyebrow">03 / EXPERIENCIA</span><h2>Trabajo aplicado.</h2></div><p>Casos seleccionados de industria, IA, datos e integración, sin publicar información interna.</p></div>
