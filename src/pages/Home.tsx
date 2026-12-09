@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
 import { FiActivity, FiArrowRight, FiArrowUpRight, FiBarChart2, FiBox, FiCheckCircle, FiCode, FiCpu, FiDatabase, FiDownload, FiGithub, FiGlobe, FiLayers, FiLinkedin, FiMenu, FiMessageSquare, FiMoon, FiServer, FiSettings, FiSun, FiUsers, FiX, FiZap } from 'react-icons/fi';
 import portrait from '../images/PortafolioProfile1.webp';
@@ -307,7 +307,7 @@ const productAssets: Record<string, {image: string; url: string; kind: string; p
   trainia: {image:'trainia-club.png',url:'https://valkiria.tech/productos/trainia-club',kind:'SaaS deportivo'},
   one: {image:'valkiria-one.png',url:'https://valkiria.tech/productos/valkiria-one',kind:'IA y CRM'},
   pulse: {image:'valkiria-pulse-logo2.png',url:'https://valkiria.tech/productos/valkiria-pulse',kind:'Automatización de redes',preview:'valkiria-pulse-preview.png'},
-  valky: {image:'valkiria-symbol-official.webp',url:'https://valkiria.tech/',kind:'Infraestructura de agentes · símbolo de ValkirIA'},
+  valky: {image:'valky-core-concept.svg',url:'https://valkiria.tech/',kind:'Infraestructura de agentes'},
 };
 const additionalExperience = [
   {company:'Trabajo en Digital',role:'Extracción de datos',date:'Ago 2024 – Sep 2024',description:'Scraping y automatización de extracción de datos con Python, BeautifulSoup y APIs.'},
@@ -332,18 +332,79 @@ const publicProjects = [
   {title:'Psisomos',description:'Gestión de profesionales, pacientes, membresías y exportaciones con React, TypeScript, Tailwind, Node.js, Express, Sequelize y MySQL.'},
   {title:'Automatización de cobranzas',description:'Flujos n8n para identificar cuentas pendientes, recuperar documentación y generar comunicaciones con control de duplicados.'},
 ];
+const galleryProducts = [
+  ...products.filter(item => item.id !== 'valky'),
+  {id:'pulse',index:'04',eyebrow:'SOCIAL AUTOMATION',title:'ValkirIA PULSE',headline:'Automatización de contenidos y redes sociales.',description:'Calendarios editoriales, publicación programada e integraciones OAuth/API con redes sociales. En desarrollo.',proof:['OAuth','APIs sociales','Calendarios','Automatización'],accent:'violet',icon:FiActivity},
+  ...products.filter(item => item.id === 'valky'),
+];
+
 function ProductGallery() {
-  return <div className="project-gallery">{[...products.filter(item=>item.id!=='valky'),{id:'pulse',index:'04',eyebrow:'SOCIAL AUTOMATION',title:'ValkirIA PULSE',headline:'Automatización de contenidos y redes sociales.',description:'Calendarios editoriales, publicación programada e integraciones OAuth/API con redes sociales. En desarrollo.',proof:['OAuth','APIs sociales','Calendarios','Automatización'],accent:'violet',icon:FiActivity},...products.filter(item=>item.id==='valky')].map(item=>{
-    const asset=productAssets[item.id];
-    return <article className={'project-feature feature-'+item.id} key={item.id}>
-      <a className="project-visual" href={asset.url} target="_blank" rel="noopener noreferrer" aria-label={'Información de '+item.title}>
-        <div className="project-image-stage"><img src={brandAssets+asset.image} alt={item.id==='valky'?'Símbolo oficial de ValkirIA':item.title} loading="lazy" decoding="async" /></div><span className="project-visual-link"><FiArrowUpRight aria-hidden="true" /></span>
-      </a>
-      <div className="project-description"><span className="eyebrow">{asset.kind}</span><h3>{item.title}</h3><p className="project-headline">{item.headline}</p><p>{item.description}</p><div className="tag-row">{item.proof.map(tag=><span key={tag}>{tag}</span>)}</div><a className="inline-link" href={asset.url} target="_blank" rel="noopener noreferrer">{item.id==='valky'?'Sitio de ValkirIA':'Información del proyecto'} <FiArrowUpRight aria-hidden="true" /></a>
-      {asset.preview && <details className="project-preview"><summary>Ver recurso visual del proyecto</summary><img src={brandAssets+asset.preview} alt="Vista previa oficial de ValkirIA PULSE" loading="lazy" decoding="async"/></details>}</div>
-    </article>
-  })}</div>;
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const node = track.current;
+    if (!node) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const update = () => {
+      const bounds = node.getBoundingClientRect();
+      const center = bounds.left + bounds.width / 2;
+      let nearest = 0;
+      let distance = Infinity;
+      Array.from(node.children).forEach((item,index) => {
+        const box = item.getBoundingClientRect();
+        const delta = Math.abs(box.left + box.width/2 - center);
+        if (delta < distance) { nearest = index; distance = delta; }
+      });
+      setActive(nearest);
+    };
+    const onScroll = () => { clearTimeout(timer); timer = setTimeout(update, 100); };
+    node.addEventListener('scroll', onScroll, {passive:true});
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    update();
+    return () => { clearTimeout(timer); node.removeEventListener('scroll', onScroll); observer.disconnect(); };
+  }, []);
+  const go = (index: number) => {
+    const node = track.current;
+    if (!node) return;
+    const next = (index + galleryProducts.length) % galleryProducts.length;
+    const child = node.children[next];
+    if (!child) return;
+    const box = child.getBoundingClientRect();
+    const bounds = node.getBoundingClientRect();
+    const target = node.scrollLeft + box.left + box.width / 2 - bounds.left - bounds.width / 2;
+    node.scrollTo({left:target,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    setActive(next);
+  };
+  return <div className="product-carousel" role="region" aria-label="Proyectos ValkirIA" aria-roledescription="carrusel">
+    <div className="carousel-toolbar">
+      <span className="carousel-count" aria-live="polite">{String(active+1).padStart(2,'0')} / {String(galleryProducts.length).padStart(2,'0')} <span>{galleryProducts[active].title}</span></span>
+      <div className="carousel-controls"><button type="button" aria-label="Proyecto anterior" onClick={()=>go(active-1)}><FiArrowRight className="previous-arrow" aria-hidden="true"/></button><button type="button" aria-label="Proyecto siguiente" onClick={()=>go(active+1)}><FiArrowRight aria-hidden="true"/></button></div>
+    </div>
+    <div className="project-track" ref={track} tabIndex={0} role="group" aria-label="Deslizar proyectos">
+      {galleryProducts.map((item,index)=>{
+        const asset=productAssets[item.id];
+        return <article className={'project-slide feature-'+item.id+(active===index?' is-current':'')} key={item.id} role="group" aria-roledescription="diapositiva" aria-label={(index+1)+' de '+galleryProducts.length+': '+item.title}>
+          <div className="project-card">
+            <a className="project-visual" href={asset.url} target="_blank" rel="noopener noreferrer" aria-label={'Información de '+item.title}>
+              <div className="project-image-stage"><img src={brandAssets+asset.image} alt={item.id==='valky'?'Ilustración conceptual de nodos y agentes conectados':item.title} loading="lazy" decoding="async" /></div>
+              <span className="project-visual-link"><FiArrowUpRight aria-hidden="true" /></span>
+            </a>
+            <div className="project-description">
+              <span className="eyebrow">{asset.kind}</span><h3>{item.title}</h3>
+              <p className="project-headline">{item.headline}</p><p className="project-summary">{item.description}</p>
+              <div className="tag-row">{item.proof.map(tag=><span key={tag}>{tag}</span>)}</div>
+              <a className="inline-link" href={asset.url} target="_blank" rel="noopener noreferrer">{item.id==='valky'?'Sitio de ValkirIA':'Información del proyecto'} <FiArrowUpRight aria-hidden="true" /></a>
+              {asset.preview && <details className="project-preview"><summary>Vista previa</summary><img src={brandAssets+asset.preview} alt="Vista previa oficial de ValkirIA PULSE" loading="lazy" decoding="async"/></details>}
+            </div>
+          </div>
+        </article>
+      })}
+    </div>
+    <div className="carousel-markers" aria-label="Elegir proyecto">{galleryProducts.map((item,index)=><button type="button" key={item.id} onClick={()=>go(index)} aria-label={'Ir a '+item.title} aria-current={active===index?'true':undefined}><span/></button>)}</div>
+  </div>;
 }
+
 function CaseList({ items }: { items: typeof experience }) {
   return <div className="case-list">{items.map(item => {
     const Icon = item.icon;
@@ -359,6 +420,20 @@ export default function Home() {
   const [menu, setMenu] = useState(false);
   const [filter, setFilter] = useState('all');
   const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const elements = document.querySelectorAll('.dual-section,.chapter-heading,.career-history,.education-list,.certificate-list,.contact-copy');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('section-arrived');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12});
+    elements.forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ }
@@ -414,7 +489,7 @@ export default function Home() {
         </section>
         <section id="experience" className="section chapter corporate-chapter">
           <div className="chapter-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Experiencia profesional</h2></div><div className="chapter-note"><p>CAPEMI · Responsable de IT · Innovación y Calidad. Desde septiembre de 2024; anteriormente Analista de Desarrollo y Datos.</p><a className="inline-link" href={capemi} target="_blank" rel="noopener noreferrer">CAPEMI <FiArrowUpRight aria-hidden="true" /></a></div></div>
-          <div className="experience-highlights"><div><span className="highlight-number">2 días → 2 h</span><p>Digitalización de la planificación de producción (aproximadamente).</p></div><div><span className="highlight-number">Full Stack</span><p>Sistema de gestión interno, módulos operativos, integración Odoo 18 y Power BI.</p></div><div><span className="highlight-number">IA aplicada</span><p>RAG, Qdrant, Ollama, automatizaciones e infraestructura de servicios.</p></div></div><div className="filter-bar" role="group" aria-label="Filtrar proyectos de CAPEMI">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
+          <div className="filter-bar" role="group" aria-label="Filtrar proyectos de CAPEMI">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
           <p className="result-count" aria-live="polite">{visible.length} de {matches.length} proyectos · Seleccioná un caso para conocerlo</p>
           <CaseList items={visible} />
           {matches.length > 6 && <button type="button" className="button ghost more-cases" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Ver menos' : 'Ver todos los proyectos'} <FiArrowRight aria-hidden="true" /></button>}
