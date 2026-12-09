@@ -11,8 +11,8 @@ const capemi = 'https://capemi.ar/';
 
 const navigation = [
   ['about', 'Perfil'],
-  ['products', 'Productos'],
-  ['experience', 'Experiencia'],
+  ['experience', 'CAPEMI · IT'],
+  ['products', 'ValkirIA · Owner'],
   ['stack', 'Stack'],
   ['education', 'Formación'],
   ['contact', 'Contacto'],
@@ -86,7 +86,7 @@ const experience = [
     index: '01',
     visual: 'process',
     type: 'CAPEMI · INNOVACIÓN Y CALIDAD',
-    title: 'Analista de IT de Innovación y Calidad',
+    title: 'Responsable de IT · Innovación y Calidad',
     description:
       'Desarrollo soluciones tecnológicas para áreas operativas y administrativas. Automatización de procesos, soporte a decisiones, infraestructura, proveedores e integración entre necesidades de negocio y tecnología.',
     tags: ['Procesos', 'IT', 'Automatización', 'Infraestructura', 'Proveedores'],
@@ -315,7 +315,9 @@ export default function Home() {
     return () => window.removeEventListener('keydown', close);
   }, []);
   const selected = filters.find(item => item.id === filter);
-  const matches = filter === 'all' ? experience : experience.filter(item => selected?.kinds.includes(item.visual));
+  const corporateCases = experience.filter(item => item.type.startsWith('CAPEMI ·'));
+  const otherCases = experience.filter(item => !item.type.startsWith('CAPEMI ·'));
+  const matches = filter === 'all' ? corporateCases : corporateCases.filter(item => selected?.kinds.includes(item.visual));
   const visible = expanded ? matches : matches.slice(0, 6);
   return (
     <div className="future-portfolio">
@@ -338,7 +340,7 @@ export default function Home() {
             <div className="status-line"><i /> Córdoba, Argentina <span> / </span> Software & IA</div>
             <p className="eyebrow">ÁLVARO SORIA / PORTFOLIO 2026</p>
             <h1>Software.<br />Inteligencia<br /><em>artificial<span>.</span></em></h1>
-            <p className="hero-description">Soy Álvaro Soria. Construyo sistemas, productos SaaS y agentes de IA que conectan datos, personas y procesos reales.</p>
+            <p className="hero-description">Soy Álvaro Soria. Diseño software, agentes de IA y automatizaciones. Mi actividad profesional en CAPEMI y mi emprendimiento ValkirIA Project son dos ámbitos independientes.</p>
             <div className="hero-actions">
               <a className="button primary" href="#products">Explorar proyectos <FiArrowUpRight /></a>
               <a className="button ghost" href={cv} download="CV-Alvaro-Soria.pdf"><FiDownload /> Descargar CV</a>
@@ -349,7 +351,8 @@ export default function Home() {
           <aside className="future-identity">
             <div className="identity-top"><span>AS / IDENTITY</span><FiCpu /></div>
             <div className="identity-photo"><img src={portrait} alt="Álvaro Soria" fetchPriority="high" /></div>
-            <div className="identity-info"><span className="identity-name">Álvaro Soria</span><strong>Analista de IT de Innovación y Calidad</strong><p>CAPEMI · Fundador y desarrollador de ValkirIA Project</p></div>
+            <div className="identity-info"><span className="identity-name">Álvaro Soria</span><p>Software · IA · Automatización</p></div>
+            <div className="identity-roles"><a className="identity-role corporate" href="#experience"><span>CAPEMI / EMPLEO</span><strong>Responsable de IT</strong><small>Innovación y Calidad <FiArrowUpRight /></small></a><a className="identity-role owner" href="#products"><span>VALKIRIA / EMPRENDIMIENTO</span><strong>Founder &amp; Owner</strong><small>Productos propios <FiArrowUpRight /></small></a></div>
             <div className="identity-tags"><span>Full Stack</span><span>AI Agents</span><span>DevOps</span><span>Data</span></div>
           </aside>
           <div className="focus-strip">
@@ -360,24 +363,29 @@ export default function Home() {
           </div>
         </section>
         <section id="about" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">01 / PERFIL</span><h2>De la idea a la operación.</h2></div><p>Relevamiento, arquitectura, desarrollo, validación y mejora continua.</p></div>
-          <div className="profile-grid"><article className="future-panel"><FiLayers /><h3>Innovación industrial</h3><p>En CAPEMI conecto procesos industriales y administrativos con herramientas digitales, integraciones ERP, inteligencia artificial y análisis de datos.</p></article><article className="future-panel"><FiCode /><h3>Desarrollo de productos</h3><p>En ValkirIA Project construyo productos propios y arquitecturas reutilizables con foco en calidad, seguridad y experiencia de usuario.</p></article></div>
-        </section>
-        <section id="products" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">02 / VALKIRIA PROJECT</span><h2>Productos y arquitectura.</h2></div><p>Soluciones propias en desarrollo y evolución. <a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Conocer ValkirIA <FiArrowUpRight /></a></p></div>
-          <div className="future-products">{products.map(item => { const Icon = item.icon; return <article className={'future-panel product-tile '+item.accent} key={item.id}><div className="tile-top"><Icon /><span>{item.eyebrow}</span><span className="tile-index">/{item.index}</span></div><h3>{item.title}</h3><strong className="tile-subtitle">{item.headline}</strong><p>{item.description}</p><div className="tag-row">{item.proof.map(tag => <span key={tag}>{tag}</span>)}</div><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Ecosistema ValkirIA <FiArrowUpRight /></a></article>; })}</div>
+          <div className="section-heading split-heading"><div><span className="eyebrow">01 / PERFIL</span><h2>Dos ámbitos. Una especialidad.</h2></div><p>Ingeniería de software, innovación y desarrollo de productos, con responsabilidades diferenciadas.</p></div>
+          <div className="profile-grid role-grid"><article className="future-panel corporate"><span className="role-label"><FiLayers /> EMPLEO PROFESIONAL</span><h3>CAPEMI</h3><strong>Responsable de IT · Innovación y Calidad</strong><p>Digitalización industrial, integración ERP, Business Intelligence, infraestructura y mejora continua.</p><a className="inline-link" href="#experience">Ver experiencia en CAPEMI <FiArrowUpRight /></a></article><article className="future-panel owner"><span className="role-label"><FiCode /> EMPRENDIMIENTO PROPIO</span><h3>ValkirIA Project</h3><strong>Founder &amp; Owner</strong><p>Dirección de producto, arquitectura y desarrollo de soluciones SaaS, software e inteligencia artificial.</p><a className="inline-link" href="#products">Ver productos propios <FiArrowUpRight /></a></article></div>
         </section>
         <section id="experience" className="section future-section">
-          <div className="section-heading split-heading"><div><span className="eyebrow">03 / EXPERIENCIA</span><h2>Trabajo aplicado.</h2></div><p>Casos seleccionados de industria, IA, datos e integración, sin publicar información interna.</p></div>
+          <div className="section-heading split-heading"><div><span className="eyebrow">02 / CAPEMI · EXPERIENCIA PROFESIONAL</span><h2>Innovación en la industria.</h2></div><p>Mi trabajo como Responsable de IT, con foco en innovación y calidad. Casos de CAPEMI sin información interna confidencial.</p></div>
           <div className="filter-bar" aria-label="Filtrar experiencia">{filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => { setFilter(item.id); setExpanded(false); }}>{item.label}</button>)}</div>
           <p className="result-count" aria-live="polite">{visible.length} de {matches.length} casos</p>
           <div className="future-cases">{visible.map(item => { const Icon = item.icon; return <article className="future-panel case-tile" key={item.index}><div className="tile-top"><Icon /><span>{item.type}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="tag-row">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{item.link && <a className="inline-link" href={item.link} target="_blank" rel="noopener noreferrer">{item.linkLabel} <FiArrowUpRight /></a>}</article>; })}</div>
           {matches.length > 6 && <button type="button" className="button ghost more-cases" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>{expanded ? 'Mostrar menos' : 'Ver todos los casos'} <FiArrowRight /></button>}
-          <a className="archive-link" href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> Más proyectos en GitHub <FiArrowUpRight /></a>
+          
+        </section>
+        <section id="products" className="section future-section">
+          <div className="section-heading split-heading"><div><span className="eyebrow">03 / VALKIRIA PROJECT · FOUNDER &amp; OWNER</span><h2>Mi emprendimiento tecnológico.</h2></div><p>Productos propios, separados de mi actividad profesional en CAPEMI. Soluciones en desarrollo y evolución. <a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Conocer ValkirIA <FiArrowUpRight /></a></p></div>
+          <div className="future-products">{products.map(item => { const Icon = item.icon; return <article className={'future-panel product-tile '+item.accent} key={item.id}><div className="tile-top"><Icon /><span>{item.eyebrow}</span><span className="tile-index">/{item.index}</span></div><h3>{item.title}</h3><strong className="tile-subtitle">{item.headline}</strong><p>{item.description}</p><div className="tag-row">{item.proof.map(tag => <span key={tag}>{tag}</span>)}</div><a className="inline-link" href={valkiria} target="_blank" rel="noopener noreferrer">Ecosistema ValkirIA <FiArrowUpRight /></a></article>; })}</div>
         </section>
         <section id="stack" className="section future-section">
           <div className="section-heading split-heading"><div><span className="eyebrow">04 / STACK</span><h2>Mi ecosistema técnico.</h2></div><p>Tecnologías organizadas por su aplicación real.</p></div>
           <div className="future-stack">{capabilities.map(item => { const Icon = item.icon; return <article className="future-panel stack-tile" key={item.title}><Icon /><h3>{item.title}</h3><p>{item.text}</p><div className="tag-row">{item.tools.map(tool => <span key={tool}>{tool}</span>)}</div></article>; })}</div>
+        </section>
+        <section id="technical-projects" className="section future-section technical-section">
+          <div className="section-heading split-heading"><div><span className="eyebrow">OTROS PROYECTOS TÉCNICOS</span><h2>Exploración y práctica.</h2></div><p>Experiencias transversales de desarrollo, datos e integración, sin atribuirlas a una empresa concreta.</p></div>
+          <div className="future-stack">{otherCases.map(item => { const Icon = item.icon; return <article className="future-panel stack-tile" key={item.index}><Icon /><h3>{item.title}</h3><p>{item.description}</p><div className="tag-row">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>; })}</div>
+          <a className="archive-link" href={github} target="_blank" rel="noopener noreferrer"><FiGithub /> Más proyectos en GitHub <FiArrowUpRight /></a>
         </section>
         <section id="education" className="section future-section">
           <div className="section-heading"><span className="eyebrow">05 / FORMACIÓN</span><h2>Aprendizaje continuo.</h2></div>
