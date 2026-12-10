@@ -40,57 +40,77 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f4f0;--surface:#fff;--surface-
 @media(prefers-reduced-motion:no-preference){.project-image-stage img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.project-visual:hover img,.project-visual:focus-visible img{transform:scale(1.045)}.project-visual-link{transition:transform .2s ease}.project-visual:hover .project-visual-link{transform:translate(2px,-2px)}}
 @supports (animation-timeline:scroll()){ @media(prefers-reduced-motion:no-preference){.reading-progress{display:block;position:fixed;inset:0 0 auto;block-size:3px;background:#bfb1ff;z-index:30;transform-origin:left;animation:reading linear both;animation-timeline:scroll(root block)}@keyframes reading{from{transform:scaleX(0)}to{transform:scaleX(1)}}}}
 
-/* Aligned project carousel; native touch scrolling, keyboard and motion controls. */
-.product-carousel{--slide-width: min(82%, 25rem);min-width:0;isolation:isolate}
-.carousel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.35rem 0 .8rem}
-.carousel-count{font:500 .75rem/1.5 'IBM Plex Mono',monospace;color:var(--accent);letter-spacing:.05em}
-.carousel-count span{font-family:inherit;color:var(--muted);margin-left:.5rem}
-.carousel-controls{display:flex;gap:.45rem;flex:none}
-.carousel-controls button{display:grid;place-items:center;inline-size:2.65rem;block-size:2.65rem;border-radius:50%;border:1px solid #75718f;background:#211e36;color:#f4f2ff}
-.carousel-controls button:hover{background:#393150}.previous-arrow{transform:rotate(180deg)}
-.project-track{display:flex;align-items:stretch;gap:1rem;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:calc((100% - var(--slide-width))/2);padding:.6rem calc((100% - var(--slide-width))/2) 1rem;scrollbar-width:thin;scrollbar-color:#716888 #17172a}
-.project-slide{flex:0 0 var(--slide-width);min-inline-size:0;scroll-snap-align:center;scroll-snap-stop:always;display:flex}
-.project-card{min-inline-size:0;width:100%;display:flex;flex-direction:column;border:1px solid #4a4663;border-radius:1rem;overflow:hidden;background:linear-gradient(155deg,#222139,#17192b 65%);box-shadow:0 .5rem 1.5rem #07091250}
-.project-slide.is-current .project-card{border-color:#a99be1;box-shadow:0 0 0 1px #a99be133,0 .8rem 2rem #06071260}
-.project-card .project-visual{border:none;border-bottom:1px solid #454660;border-radius:0;aspect-ratio:16/9;min-block-size:0}
-.project-card .project-image-stage{padding:1.1rem}
+
+/* Project gallery: edge-aligned, responsive, with real perspective. */
+.product-carousel{--slide-gap:1rem;position:relative;min-width:0;isolation:isolate}
+.carousel-atmosphere{position:absolute;inset:-1.4rem -1rem 0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:1.5rem;background:radial-gradient(ellipse at 12% 20%,#426ba025,transparent 60%),radial-gradient(ellipse at 86% 68%,#966de229,transparent 65%)}
+.carousel-atmosphere::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#b7c9ff45 1px,transparent 1.6px);background-size:31px 31px;mask-image:radial-gradient(ellipse,black 10%,transparent 78%)}
+.carousel-atmosphere i{position:absolute;display:block;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#7795e52e,transparent 66%);top:-30%;left:-7%}
+.carousel-atmosphere i:nth-child(2){background:radial-gradient(circle,#aa7ffb38,transparent 67%);top:15%;left:54%}
+.carousel-atmosphere i:nth-child(3){width:95%;top:16%;left:1%;aspect-ratio:3/1;border:1px solid #a6a2f42b;background:none;transform:rotate(-11deg);box-shadow:0 0 55px #a6a2f414}
+.carousel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin:.5rem 0 .35rem;flex-wrap:wrap}
+.carousel-count{font:500 .75rem/1.5 'IBM Plex Mono',monospace;color:var(--accent);letter-spacing:.04em;display:flex;gap:.65rem;align-items:center}
+.carousel-count span{font-family:inherit;color:var(--muted)}
+.carousel-controls{display:flex;gap:.45rem;align-items:center;flex:none}
+.carousel-controls button{display:grid;place-items:center;inline-size:2.7rem;block-size:2.7rem;border-radius:50%;border:1px solid #8279a5;background:#211f37;color:#f5f2ff;box-shadow:inset 0 1px #ffffff12}
+.carousel-controls button:hover{background:#383252}.previous-arrow{transform:rotate(180deg)}
+.carousel-controls .motion-control{display:none;inline-size:auto;min-block-size:2.7rem;padding:0 .8rem;border-radius:1rem;font-size:.73rem;font-weight:600;color:#d9d2f3}
+.project-track{display:flex;align-items:stretch;gap:var(--slide-gap);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:0;padding:.85rem 0 1.25rem;scrollbar-width:none;touch-action:pan-x pan-y}
+.project-track::-webkit-scrollbar{display:none}
+.project-slide{flex:0 0 100%;min-inline-size:0;scroll-snap-align:start;display:flex;perspective:1100px}
+.project-card{min-inline-size:0;width:100%;display:flex;flex-direction:column;border:1px solid #615d80;border-radius:1.1rem;overflow:hidden;background:linear-gradient(150deg,#292940,#1a1d31 65%);box-shadow:0 12px 28px #07091242,inset 0 1px #ffffff14;transform-origin:center center}
+.project-slide.is-current .project-card,.project-slide:focus-within .project-card{border-color:#b5a7e8;box-shadow:0 0 0 1px #b2a2ec26,0 12px 32px #06071260,inset 0 1px #ffffff24}
+.project-card .project-visual{border:none;border-bottom:1px solid #525470;border-radius:0;aspect-ratio:16/8.5;min-block-size:0;background:radial-gradient(ellipse at 45% 45%,#2c3f60,#101728 76%)}
+.project-card .project-visual::before{background:repeating-linear-gradient(125deg,transparent 0 37px,#c7d4ff0b 38px 39px,transparent 40px 75px)}
+.project-card .project-image-stage{padding:1.25rem;min-inline-size:0;min-block-size:0}
 .project-card .project-image-stage img{max-inline-size:100%;max-block-size:100%;width:100%;height:100%;object-fit:contain}
 .project-slide.feature-valky .project-image-stage{padding:0}
 .project-slide.feature-valky .project-image-stage img{max-inline-size:100%;max-block-size:none;object-fit:cover}
-.project-card .project-description{padding:1rem;gap:.45rem;flex:1}
-.project-card .project-description h3{font-size:1.35rem;letter-spacing:-.04em}
-.project-card .project-headline{font-size:.86rem;line-height:1.45}
-.project-card .project-summary{font-size:.83rem;line-height:1.65;color:#c7c2da}
-.project-card .tag-row{margin-top:auto;padding-top:.55rem}
-.project-card .inline-link{margin-top:.4rem;min-block-size:2.1rem}
-.carousel-markers{display:flex;justify-content:center;gap:.35rem;margin-top:.55rem}
-.carousel-markers button{border:0;background:transparent;display:grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;padding:.3rem}
-.carousel-markers button span{display:block;width:.5rem;height:.5rem;border-radius:1rem;background:#77718d}
-.carousel-markers button[aria-current=true] span{width:1.4rem;background:#d0bfff;outline:1px solid #d0bfff;outline-offset:3px}
+.project-card .project-description{padding:1rem 1.05rem 1.05rem;gap:.4rem;flex:1}
+.project-card .project-description h3{font-size:1.4rem;letter-spacing:-.045em;line-height:1.2}
+.project-card .eyebrow{color:#c2b6f7}
+.project-card .project-headline{font-size:.85rem;line-height:1.5}
+.project-card .project-summary{font-size:.83rem;line-height:1.65;color:#d0cce1}
+.project-card .tag-row{margin-top:auto;padding-top:.65rem;gap:.4rem}
+.project-card .inline-link{margin-top:.5rem;min-block-size:2.65rem;padding:.55rem .75rem;align-self:flex-start;border:1px solid #7a6da5;border-radius:.55rem;background:linear-gradient(135deg,#b9a6ff21,#81b7ed0a);font-size:.78rem;color:#e2d9ff}
+.project-card .inline-link:hover{background:#3e355c;text-decoration:none}
+.carousel-markers{display:flex;justify-content:center;gap:.4rem;margin-top:.05rem}
+.carousel-markers button{border:0;background:transparent;display:grid;place-items:center;min-inline-size:2.3rem;min-block-size:2.3rem;padding:.3rem}
+.carousel-markers button span{display:block;width:.55rem;height:.55rem;border-radius:1rem;background:#938ba9}
+.carousel-markers button[aria-current=true] span{width:1.6rem;background:#d8caff;outline:1px solid #d8caff;outline-offset:3px}
 #experience .chapter-heading{margin-bottom:1.1rem}
-@media(min-width:48rem){.product-carousel{--slide-width:min(46%,24rem)}.project-card .project-description{padding:1.15rem}}
-@media(min-width:70rem){.product-carousel{--slide-width:min(34%,24rem)}.project-track{gap:1.2rem}}
+/* Chips: readable in both themes, subtle tint, inset highlight and consistent spacing. */
+.tag-row{gap:.4rem .45rem}
+.tag-row span,.identity-tags span{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .63rem;border-radius:999px;border:1px solid #7788b35c;color:var(--ink);background:linear-gradient(145deg,#8daaff18,#91a5e207);font-size:.72rem;font-weight:600;line-height:1.35;box-shadow:inset 0 1px #ffffff0c;overflow-wrap:anywhere}
+.tag-row span::before{content:"";width:.32rem;height:.32rem;border-radius:50%;background:var(--accent);flex:none}
+#experience .tag-row span::before{background:var(--capemi)}
+.venture-section .tag-row span{color:#e6e0fb;border-color:#9182bd6b;background:linear-gradient(135deg,#9e86e629,#7d99cf12)}
+.venture-section .tag-row span::before{background:#b9abff}
+html[data-theme=light] .editorial-portfolio :not(.venture-section) .tag-row span{border-color:var(--line)}
+@media(min-width:38rem){.project-slide{flex-basis:calc((100% - var(--slide-gap))/2)}}
+@media(min-width:64rem){.product-carousel{--slide-gap:1.15rem}.project-slide{flex-basis:calc((100% - 2 * var(--slide-gap))/3)}.project-card .project-description{padding:1rem}}
 @media(prefers-reduced-motion:no-preference){
-.project-card{transition:transform .38s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;transform:scale(.96)}
-.project-slide.is-current .project-card,.project-slide:focus-within .project-card{transform:scale(1)}
+.carousel-controls .motion-control{display:grid}
+.carousel-atmosphere i:first-child{animation:ambient-drift 17s ease-in-out infinite alternate}
+.carousel-atmosphere i:nth-child(2){animation:ambient-drift 22s ease-in-out infinite alternate-reverse}
+.carousel-atmosphere i:nth-child(3){animation:ambient-ring 25s ease-in-out infinite alternate}
+[data-motion-paused=true] .carousel-atmosphere i{animation-play-state:paused}
+@keyframes ambient-drift{from{transform:translate3d(-5%,-5%,0) scale(.88);opacity:.65}to{transform:translate3d(45%,20%,0) scale(1.28);opacity:1}}
+@keyframes ambient-ring{from{transform:rotate(-11deg) translateY(-10%)}to{transform:rotate(13deg) translateY(14%)}}
+.project-card{transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s}
+.project-slide.is-before .project-card{transform:rotateY(6deg) scale(.965) translateZ(-12px)}
+.project-slide.is-after .project-card{transform:rotateY(-6deg) scale(.965) translateZ(-12px)}
+.project-slide.is-current .project-card,.project-slide:focus-within .project-card{transform:rotateY(0) scale(1)}
+.project-slide .project-card:hover{transform:rotateY(0) scale(.99);border-color:#b5a7e8}
 .project-card .project-visual img{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.project-card .project-visual:hover img{transform:scale(1.06)}
+.project-card .project-visual:hover img{transform:scale(1.045)}
 .carousel-controls button{transition:background-color .2s,transform .2s}.carousel-controls button:hover{transform:translateY(-2px)}
 .carousel-markers button span{transition:transform .25s,background-color .25s}
+.tag-row span{transition:transform .2s,background-color .2s}.tag-row span:hover{transform:translateY(-2px);background-color:#94a5d11e}
 .section-arrived{animation:section-arrival .65s cubic-bezier(.2,.75,.25,1) both}
 @keyframes section-arrival{from{opacity:.45;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.hero-atmosphere .halo-a{animation:orbit-arrival 2.6s ease-out both}
-.hero-atmosphere .halo-b{animation:orbit-arrival-b 3s ease-out both}
-@keyframes orbit-arrival{from{opacity:0;transform:rotate(-45deg) scaleY(.4)}to{opacity:1;transform:rotate(-30deg) scaleY(.65)}}
-@keyframes orbit-arrival-b{from{opacity:0;transform:rotate(45deg) scaleY(.4)}to{opacity:1;transform:rotate(27deg) scaleY(.58)}}
-@supports ((animation-timeline:view()) and (animation-range:entry)){
-.project-slide .project-card{animation:slide-depth auto linear both;animation-timeline:view(inline);animation-range:cover}
-@keyframes slide-depth{0%,100%{transform:scale(.94)}50%{transform:scale(1)}}
-}
+.hero-atmosphere .halo-a{animation:orbit-arrival 3.8s ease-out both}.hero-atmosphere .halo-b{animation:orbit-arrival-b 4.5s ease-out both}
+@keyframes orbit-arrival{from{opacity:0;transform:rotate(-60deg) scaleY(.4)}to{opacity:1;transform:rotate(-30deg) scaleY(.65)}}
+@keyframes orbit-arrival-b{from{opacity:0;transform:rotate(55deg) scaleY(.4)}to{opacity:1;transform:rotate(27deg) scaleY(.58)}}
 }
 @media(forced-colors:active){.project-slide.is-current .project-card,.carousel-markers button[aria-current=true] span{outline:2px solid Highlight}.carousel-controls button{border:1px solid ButtonText}}
-
-/* Edge spacers center the first and last slide without shrinking flex bases. */
-.project-track{padding-inline:0;scroll-padding-inline:0;--track-gap:1rem;gap:var(--track-gap)}
-.project-track::before,.project-track::after{content:"";flex:0 0 max(0px,calc((100% - var(--slide-width))/2 - var(--track-gap)));pointer-events:none}
-@media(min-width:70rem){.project-track{--track-gap:1.2rem}}

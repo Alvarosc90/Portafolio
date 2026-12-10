@@ -340,29 +340,46 @@ const galleryProducts = [
 
 function ProductGallery() {
   const track = useRef<HTMLDivElement>(null);
+  const requested = useRef<number | null>(null);
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const node = track.current;
     if (!node) return;
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
       const bounds = node.getBoundingClientRect();
-      const center = bounds.left + bounds.width / 2;
+      const slides = Array.from(node.children);
+      const intended = requested.current;
+      if (intended !== null && slides[intended]) {
+        const box = slides[intended].getBoundingClientRect();
+        if (box.left >= bounds.left - 2 && box.right <= bounds.right + 2) {
+          setActive(intended);
+          requested.current = null;
+          return;
+        }
+      }
+      requested.current = null;
+      if (node.scrollLeft >= node.scrollWidth - node.clientWidth - 2 && node.scrollLeft > 2) {
+        setActive(slides.length - 1);
+        return;
+      }
       let nearest = 0;
       let distance = Infinity;
-      Array.from(node.children).forEach((item,index) => {
-        const box = item.getBoundingClientRect();
-        const delta = Math.abs(box.left + box.width/2 - center);
+      slides.forEach((item,index) => {
+        const delta = Math.abs(item.getBoundingClientRect().left - bounds.left);
         if (delta < distance) { nearest = index; distance = delta; }
       });
       setActive(nearest);
     };
-    const onScroll = () => { clearTimeout(timer); timer = setTimeout(update, 100); };
+    const onScroll = () => { clearTimeout(timer); timer = setTimeout(update, 150); };
+    const onManual = () => { requested.current = null; };
     node.addEventListener('scroll', onScroll, {passive:true});
-    const observer = new ResizeObserver(update);
+    node.addEventListener('pointerdown', onManual, {passive:true});
+    node.addEventListener('wheel', onManual, {passive:true});
+    const observer = new ResizeObserver(onScroll);
     observer.observe(node);
-    update();
-    return () => { clearTimeout(timer); node.removeEventListener('scroll', onScroll); observer.disconnect(); };
+    return () => { clearTimeout(timer); node.removeEventListener('scroll', onScroll); node.removeEventListener('pointerdown', onManual); node.removeEventListener('wheel', onManual); observer.disconnect(); };
   }, []);
   const go = (index: number) => {
     const node = track.current;
@@ -372,20 +389,23 @@ function ProductGallery() {
     if (!child) return;
     const box = child.getBoundingClientRect();
     const bounds = node.getBoundingClientRect();
-    const target = node.scrollLeft + box.left + box.width / 2 - bounds.left - bounds.width / 2;
-    node.scrollTo({left:target,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    const target = Math.max(0, Math.min(node.scrollWidth-node.clientWidth, node.scrollLeft + box.left - bounds.left));
+    requested.current = next;
     setActive(next);
+    if (Math.abs(target - node.scrollLeft) < 2) return;
+    node.scrollTo({left:target,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
-  return <div className="product-carousel" role="region" aria-label="Proyectos ValkirIA" aria-roledescription="carrusel">
+  return <div className="product-carousel" role="region" aria-label="Proyectos ValkirIA" aria-roledescription="carrusel" data-motion-paused={paused}>
+    <div className="carousel-atmosphere" aria-hidden="true"><i/><i/><i/></div>
     <div className="carousel-toolbar">
       <span className="carousel-count" aria-live="polite">{String(active+1).padStart(2,'0')} / {String(galleryProducts.length).padStart(2,'0')} <span>{galleryProducts[active].title}</span></span>
-      <div className="carousel-controls"><button type="button" aria-label="Proyecto anterior" onClick={()=>go(active-1)}><FiArrowRight className="previous-arrow" aria-hidden="true"/></button><button type="button" aria-label="Proyecto siguiente" onClick={()=>go(active+1)}><FiArrowRight aria-hidden="true"/></button></div>
+      <div className="carousel-controls"><button className="motion-control" type="button" onClick={()=>setPaused(p=>!p)}>{paused?'Animar fondo':'Pausar fondo'}</button><button type="button" aria-label="Proyecto anterior" onClick={()=>go(active-1)}><FiArrowRight className="previous-arrow" aria-hidden="true"/></button><button type="button" aria-label="Proyecto siguiente" onClick={()=>go(active+1)}><FiArrowRight aria-hidden="true"/></button></div>
     </div>
-    <div className="project-track" ref={track} tabIndex={0} role="group" aria-label="Deslizar proyectos">
+    <div className="project-track" ref={track} tabIndex={0} role="group" aria-label="Deslizar proyectos" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(active+(e.key==='ArrowRight'?1:-1));}}}>
       {galleryProducts.map((item,index)=>{
         const asset=productAssets[item.id];
-        return <article className={'project-slide feature-'+item.id+(active===index?' is-current':'')} key={item.id} role="group" aria-roledescription="diapositiva" aria-label={(index+1)+' de '+galleryProducts.length+': '+item.title}>
-          <div className="project-card">
+        return <article className={'project-slide feature-'+item.id+(active===index?' is-current':index<active?' is-before':' is-after')} key={item.id} role="group" aria-roledescription="diapositiva" aria-label={(index+1)+' de '+galleryProducts.length+': '+item.title}>
+          <div className="project-card" onFocus={()=>setActive(index)}>
             <a className="project-visual" href={asset.url} target="_blank" rel="noopener noreferrer" aria-label={'Información de '+item.title}>
               <div className="project-image-stage"><img src={brandAssets+asset.image} alt={item.id==='valky'?'Ilustración conceptual de nodos y agentes conectados':item.title} loading="lazy" decoding="async" /></div>
               <span className="project-visual-link"><FiArrowUpRight aria-hidden="true" /></span>
@@ -400,6 +420,7 @@ function ProductGallery() {
           </div>
         </article>
       })}
+
     </div>
     <div className="carousel-markers" aria-label="Elegir proyecto">{galleryProducts.map((item,index)=><button type="button" key={item.id} onClick={()=>go(index)} aria-label={'Ir a '+item.title} aria-current={active===index?'true':undefined}><span/></button>)}</div>
   </div>;
